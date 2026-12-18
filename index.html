@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дневник сна малыша</title>
+<meta name="claude:search" content="Простое приложение для учёта сна новорождённого на казахском и русском. Одна большая кнопка «уснул / проснулся» с таймером, выбор возраста, история сна за месяц по дням, прогноз следующего сна по окну бодрствования для возраста, напоминания и общий семейный дневник по коду. Похоже на трекер сна младенца или детский дневник сна.">
+<meta name="theme-color" content="#241f4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efeaff,#17132e);--ink:light-dark(#241f4a,#f1edff);--mut:light-dark(#5a5480,#b9b2dd);--card:light-dark(#fff,#221c45);--acc:light-dark(#e8503f,#ff7a68);--yel:#ffe58a;--line:light-dark(#d9d2f5,#3a3266);--night:#241f4a;--sleep:#6c5ce7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:12px 16px 40px}
+header{display:flex;align-items:center;gap:10px;justify-content:space-between}
+h1{font-size:22px;line-height:1.1;margin:0;font-weight:800}
+.age{color:var(--mut);font-size:14px}
+.lang{display:flex;gap:4px}
+button{font:inherit;cursor:pointer;color:inherit}
+.lang button{border:2px solid var(--ink);background:none;border-radius:22px;padding:6px 12px;min-height:44px;font-weight:600}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{background:var(--night);color:#fff;border-radius:28px;padding:22px 20px 24px;margin:14px 0;text-align:center;position:relative;overflow:hidden}
+.hero.awake{background:linear-gradient(160deg,#ffb36b,#e8503f)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.hero>*{position:relative}
+.state{font-size:15px;opacity:.9;margin:0}
+.since{font-size:44px;font-weight:800;line-height:1.05;margin:4px 0 2px}
+.big{display:block;width:min(100%,300px);margin:16px auto 6px;border:0;border-radius:999px;padding:22px 10px;font-size:26px;font-weight:800;background:#fff;color:var(--night);box-shadow:0 14px 30px -12px #0008}
+.big:active{transform:scale(.97)}
+.hint{background:var(--yel);color:#241f4a;border-radius:18px;padding:14px 16px;font-weight:800;font-size:19px;line-height:1.25;margin:0 0 14px}
+.hint small{display:block;font-weight:600;font-size:14px;margin-top:4px}
+.hint.due{background:var(--acc);color:#fff}
+.card{background:var(--card);border-radius:22px;padding:16px;margin:0 0 14px}
+h2{font-size:18px;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats b{display:block;font-size:24px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mut)}
+.tl{position:relative;height:34px;background:light-dark(#f4f1ff,#2c2557);border-radius:10px;overflow:hidden;margin-top:12px}
+.tl i{position:absolute;top:0;bottom:0;background:var(--sleep);border-radius:4px}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--mut)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{font-weight:800;font-variant-numeric:tabular-nums}
+.row .d{color:var(--mut);font-size:14px}
+.row .grow{flex:1}
+.day{font-size:13px;color:var(--mut);font-weight:800;margin:12px 0 2px}
+.sm{border:2px solid var(--line);background:none;border-radius:14px;padding:8px 12px;min-height:44px;font-weight:600}
+.pri{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:10px 16px;min-height:48px;font-weight:800}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,select{font:16px Nunito,sans-serif;width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
+.code{font-size:28px;font-weight:800;letter-spacing:.12em}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:18px;width:min(92vw,420px)}
+dialog::backdrop{background:#0007}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--acc);color:#fff;font-weight:800;padding:14px 18px;border-radius:16px;box-shadow:0 10px 30px -10px #0009;z-index:9;max-width:92vw;text-align:center}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+#ageBox{border:3px solid var(--acc)}
+.ageRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mrow{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.6em;gap:8px;align-items:center;width:100%;border:0;background:none;padding:5px 4px;border-radius:10px;text-align:start;min-height:36px;font-size:14px}
+.mrow[aria-pressed=true]{background:light-dark(#efeaff,#2c2557);font-weight:800}
+.mrow .bar{height:14px;background:light-dark(#f4f1ff,#2c2557);border-radius:7px;overflow:hidden}
+.mrow .bar i{display:block;height:100%;background:var(--sleep);border-radius:7px}
+.mrow .v{text-align:end;font-variant-numeric:tabular-nums}
+#month{max-height:420px;overflow-y:auto}
+footer{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.big{transition:transform .1s}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1 id="title">Дневник сна</h1><div class="age" id="age"></div></div>
+  <div class="lang"><button id="l-ru" aria-pressed="true">RU</button><button id="l-kk" aria-pressed="false">ҚАЗ</button></div>
+</header>
+
+<section class="card" id="ageBox" hidden>
+  <h2 id="h-age"></h2>
+  <p class="note" id="ageIntro" style="margin:0 0 6px"></p>
+  <div class="ageRow">
+    <div><label for="ageSel1" id="lb-age1"></label><select id="ageSel1"></select></div>
+    <div><label for="birth1" id="lb-birth1"></label><input id="birth1" type="date"></div>
+  </div>
+</section>
+
+<section class="hero" id="hero">
+  <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="sky"></svg>
+  <p class="state" id="state"></p>
+  <div class="since" id="since">—</div>
+  <p class="state" id="sinceL"></p>
+  <button class="big" id="toggle">…</button>
+  <p class="state" id="who"></p>
+</section>
+
+<div class="hint" id="hint"></div>
+
+<section class="card">
+  <h2 id="h-today"></h2>
+  <div class="stats">
+    <div><b id="s-total">0</b><span id="s-totalL"></span></div>
+    <div><b id="s-count">0</b><span id="s-countL"></span></div>
+    <div><b id="s-win">45</b><span id="s-winL"></span></div>
+  </div>
+  <div class="tl" id="tl"></div>
+  <div class="ticks" id="ticks"></div>
+</section>
+
+<section class="card">
+  <h2 id="h-month"></h2>
+  <p class="note" id="monthNote" style="margin:0 0 8px"></p>
+  <div id="month"></div>
+</section>
+
+<section class="card" id="logCard">
+  <h2 id="h-log"></h2>
+  <div id="log"></div>
+  <div class="btns"><button class="sm" id="add"></button></div>
+</section>
+
+<section class="card">
+  <h2 id="h-rem"></h2>
+  <p class="note" id="remNote"></p>
+  <div class="btns"><button class="pri" id="remOn"></button></div>
+</section>
+
+<section class="card">
+  <details id="setBox">
+    <summary id="h-set"></summary>
+    <label for="baby" id="lb-baby"></label><input id="baby" autocomplete="off">
+    <label for="ageSel" id="lb-age"></label><select id="ageSel"></select>
+    <label for="birth" id="lb-birth"></label><input id="birth" type="date">
+    <label for="role" id="lb-role"></label><select id="role"></select>
+    <div id="famSec"><h2 style="margin-top:18px" id="h-fam"></h2>
+    <div id="famOn" hidden>
+      <div id="lb-code" class="note"></div><div class="code" id="codeV"></div>
+      <p class="note" id="famShare"></p>
+      <div class="btns"><button class="sm" id="copy"></button><button class="sm" id="leave"></button></div>
+    </div>
+    <div id="famOff">
+      <p class="note" id="famIntro"></p>
+      <div class="btns"><button class="pri" id="create"></button></div>
+      <label for="joinCode" id="lb-join"></label>
+      <div style="display:flex;gap:8px"><input id="joinCode" autocomplete="off" maxlength="8" style="text-transform:uppercase"><button class="sm" id="join"></button></div>
+    </div>
+    <p class="note" id="famStatus"></p></div>
+  </details>
+</section>
+
+<footer id="disc"></footer>
+</main>
+
+<dialog id="dlg">
+  <h2 id="dlgH"></h2>
+  <label for="dStart" id="lb-start"></label><input id="dStart" type="datetime-local">
+  <label for="dEnd" id="lb-end"></label><input id="dEnd" type="datetime-local">
+  <p class="note" id="dErr"></p>
+  <div class="btns"><button class="pri" id="dSave"></button><button class="sm" id="dCancel"></button><button class="sm" id="dDel"></button></div>
+</dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const L={
+ru:{title:'Дневник сна',weeks:n=>n<1?'новорождённый':`${n} ${pl(n,'неделя','недели','недель')}`,asleep:'Малыш спит',awake:'Малыш не спит',sinceS:'спит уже',sinceA:'бодрствует уже',none:'Отметьте, когда малыш уснул или проснулся',
+btnS:'Проснулся',btnA:'Уснул',by:n=>`отметил(а): ${n}`,next:t=>`Следующий сон примерно в ${t}`,nextSub:w=>`окно бодрствования для возраста около ${w} мин. Смотрите и на малыша: трёт глаза, зевает, отворачивается.`,
+due:'Пора укладывать',dueSub:m=>`окно бодрствования закончилось ${m} назад`,wake:t=>`Днём можно мягко разбудить около ${t}`,wakeSub:'чтобы ночной сон не сбивался. Ночью не будите.',wakeDue:'Пора будить',night:'Ночной сон. Будить не нужно.',
+today:'Сегодня',age:'Сколько малышу?',ageIntro:'Выберите возраст или дату рождения: от этого зависит прогноз сна.',ageL:'Возраст',ageW:n=>n?`${n} ${pl(n,'неделя','недели','недель')}`:'меньше недели',ageM:n=>`${n} ${pl(n,'месяц','месяца','месяцев')}`,agePick:'Выберите',month:'История за месяц',monthNote:'Сон за сутки по дням. Нажмите на день, чтобы увидеть записи.',naps:n=>`${n} ${pl(n,'сон','сна','снов')}`,total:'сон за сегодня',count:'снов сегодня',win:'окно, мин',log:'Дневник',logDay:d=>`Записи: ${d}`,empty:'В этот день записей нет',add:'Добавить сон вручную',edit:'Изменить',
+rem:'Напоминания',remNote:'Пока это приложение открыто, оно подаст сигнал и покажет «пора укладывать» или «пора будить». Если телефон разрешит, придёт и уведомление.',remOn:'Включить напоминания',remIs:'Напоминания включены',
+set:'Малыш и семья',baby:'Имя малыша',birth:'Дата рождения',role:'Кто отмечает',fam:'Общий дневник семьи',famIntro:'Создайте семейный дневник, чтобы мама, папа и бабушка видели одни и те же записи на своих телефонах.',create:'Создать семейный дневник',join:'Войти',lbJoin:'Или введите код семьи',code:'Код семьи',famShare:'Отправьте родным ссылку на это приложение и этот код.',copy:'Скопировать код',copied:'Код скопирован',leave:'Выйти из семьи',
+famLocal:'Сейчас записи хранятся только на этом телефоне.',famNo:'Общий дневник недоступен: войдите в аккаунт, чтобы делиться записями. Записи хранятся только на этом телефоне.',famLive:'Записи общие для всей семьи.',famErr:'Не получилось подключиться к общему дневнику. Записи хранятся на этом телефоне.',badCode:'Нет семьи с таким кодом',
+dlgNew:'Новая запись',dlgEdit:'Изменить запись',start:'Уснул',end:'Проснулся (пусто, если ещё спит)',save:'Сохранить',cancel:'Отмена',del:'Удалить',delSure:'Точно удалить?',errOrder:'Проснулся должно быть позже, чем уснул',
+h:'ч',m:'мин',now:'сейчас',sleeping:'спит',yest:'Вчера',todayD:'Сегодня',
+roles:{mom:'Мама',dad:'Папа',gma:'Бабушка',gpa:'Дедушка',nanny:'Няня'},
+notifS:'Пора укладывать малыша',notifW:'Пора будить малыша',
+disc:'Подсказки — ориентир по открытым рекомендациям для малышей 0–6 месяцев, не медицинский совет. Если что-то тревожит, обратитесь к педиатру. Верьте ребёнку, а не таблице.'},
+kk:{title:'Ұйқы күнделігі',weeks:n=>n<1?'жаңа туған':`${n} апта`,asleep:'Бала ұйықтап жатыр',awake:'Бала ояу',sinceS:'ұйықтағанына',sinceA:'оянғанына',none:'Бала қашан ұйықтағанын не оянғанын белгілеңіз',
+btnS:'Оянды',btnA:'Ұйықтады',by:n=>`белгілеген: ${n}`,next:t=>`Келесі ұйқы шамамен ${t}`,nextSub:w=>`осы жасқа ояу жүру уақыты шамамен ${w} мин. Балаға да қараңыз: көзін уқалайды, есінейді, бұрылып кетеді.`,
+due:'Ұйықтататын уақыт болды',dueSub:m=>`ояу жүру уақыты ${m} бұрын бітті`,wake:t=>`Күндіз шамамен ${t} кезінде ақырын оятуға болады`,wakeSub:'түнгі ұйқы бұзылмас үшін. Түнде оятпаңыз.',wakeDue:'Оятатын уақыт болды',night:'Түнгі ұйқы. Оятудың қажеті жоқ.',
+today:'Бүгін',age:'Балаңыз неше айлық?',ageIntro:'Жасын не туған күнін таңдаңыз: ұйқы болжамы осыған байланысты.',ageL:'Жасы',ageW:n=>n?`${n} апта`:'бір аптаға толмаған',ageM:n=>`${n} ай`,agePick:'Таңдаңыз',month:'Бір айлық тарих',monthNote:'Күн сайынғы ұйқы. Жазбаларды көру үшін күнді басыңыз.',naps:n=>`${n} рет`,total:'бүгінгі ұйқы',count:'бүгінгі ұйқы саны',win:'терезе, мин',log:'Күнделік',logDay:d=>`Жазбалар: ${d}`,empty:'Бұл күні жазба жоқ',add:'Ұйқыны қолмен қосу',edit:'Өзгерту',
+rem:'Еске салу',remNote:'Қосымша ашық тұрғанда ол дыбыс беріп, «ұйықтататын уақыт» не «оятатын уақыт» деп көрсетеді. Телефон рұқсат етсе, хабарландыру да келеді.',remOn:'Еске салуды қосу',remIs:'Еске салу қосулы',
+set:'Бала және отбасы',baby:'Баланың аты',birth:'Туған күні',role:'Кім белгілейді',fam:'Отбасылық ортақ күнделік',famIntro:'Анасы, әкесі және әжесі өз телефонында бірдей жазбаларды көруі үшін отбасылық күнделік ашыңыз.',create:'Отбасылық күнделік ашу',join:'Кіру',lbJoin:'Немесе отбасы кодын енгізіңіз',code:'Отбасы коды',famShare:'Туыстарыңызға осы қосымшаның сілтемесін және осы кодты жіберіңіз.',copy:'Кодты көшіру',copied:'Код көшірілді',leave:'Отбасынан шығу',
+famLocal:'Қазір жазбалар тек осы телефонда сақталады.',famNo:'Ортақ күнделік қолжетімсіз: жазбалармен бөлісу үшін аккаунтқа кіріңіз. Жазбалар тек осы телефонда сақталады.',famLive:'Жазбалар бүкіл отбасыға ортақ.',famErr:'Ортақ күнделікке қосылу мүмкін болмады. Жазбалар осы телефонда сақталады.',badCode:'Мұндай кодпен отбасы табылмады',
+dlgNew:'Жаңа жазба',dlgEdit:'Жазбаны өзгерту',start:'Ұйықтады',end:'Оянды (әлі ұйықтап жатса, бос қалдырыңыз)',save:'Сақтау',cancel:'Болдырмау',del:'Жою',delSure:'Жоюды растайсыз ба?',errOrder:'Ояну уақыты ұйықтаған уақыттан кейін болуы керек',
+h:'сағ',m:'мин',now:'қазір',sleeping:'ұйықтап жатыр',yest:'Кеше',todayD:'Бүгін',
+roles:{mom:'Анасы',dad:'Әкесі',gma:'Әжесі',gpa:'Атасы',nanny:'Күтуші'},
+notifS:'Баланы ұйықтататын уақыт болды',notifW:'Баланы оятатын уақыт болды',
+disc:'Кеңестер 0–6 айлық балаларға арналған ашық ұсыныстарға негізделген бағдар ғана, медициналық кеңес емес. Алаңдасаңыз, педиатрға жүгініңіз. Кестеге емес, балаңызға сеніңіз.'}};
+function pl(n,a,b,c){const t=n%10,h=n%100;return t==1&&h!=11?a:t>=2&&t<=4&&(h<10||h>=20)?b:c}
+const WIN=[[0,45],[4,75],[12,95],[16,110],[20,150]];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('bs-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('bs-'+k,JSON.stringify(v))}catch(e){}}};
+let S=Object.assign({lang:(navigator.language||'').startsWith('kk')?'kk':'ru',baby:'',birth:'',role:'mom',code:'',rem:false},store.get('set',{}));
+let local=store.get('sleeps',[]);
+let remote=null, db=null, unsubs=[], fam={}, famState='local', delArm=false, editing=null, fired=store.get('fired',{}),selDay=null;
+const AGES=[0,1,2,3].map(w=>['w',w,w]).concat([1,2,3,4,5,6,7,8,9,10,11,12].map(m=>['m',m,Math.round(m*4.345)]));
+const dayStart=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
+const ymd=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const t=()=>L[S.lang];
+const saveS=()=>store.set('set',S);
+const pad=n=>String(n).padStart(2,'0');
+const hm=ms=>{const d=new Date(ms);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dur=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return h?`${h} ${t().h} ${pad(m%60)} ${t().m}`:`${m} ${t().m}`};
+const durShort=ms=>{const m=Math.max(0,Math.floor(ms/60000));return `${Math.floor(m/60)}:${pad(m%60)}`};
+const durSec=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600);return (h?h+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60)};
+const dayLbl=dk=>{const m0=dayStart(Date.now());return dk===m0?t().todayD:dk===m0-864e5?t().yest:(d=>`${pad(d.getDate())}.${pad(d.getMonth()+1)}`)(new Date(dk))};
+function sleepIn(a0,b0){const now=Date.now();let tot=0,c=0;for(const s of list()){const a=Math.max(s.start,a0),b=Math.min(s.end||now,b0,now);if(b>a)tot+=b-a;if(s.start>=a0&&s.start<b0)c++}return[tot,c]}
+function tick(){const st=status();if(st.since)$('since').textContent=durSec(Date.now()-st.since)}
+const toLocalInput=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fromLocalInput=v=>{if(!v)return null;const [a,b]=v.split('T'),[y,mo,d]=a.split('-').map(Number),[h,mi]=b.split(':').map(Number);return new Date(y,mo-1,d,h,mi).getTime()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const list=()=>(remote??local).slice().sort((a,b)=>b.start-a.start);
+const birth=()=>{const v=fam.birth||S.birth;if(!v)return null;const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+const weeks=()=>{const b=birth();return b==null?null:Math.max(0,Math.floor((Date.now()-b)/6048e5))};
+const win=()=>{const w=weeks();if(w==null)return 45;let r=45;for(const [k,v] of WIN)if(w>=k)r=v;return r};
+const isDay=ms=>{const h=new Date(ms).getHours();return h>=7&&h<20};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function status(){
+  const l=list(),open=l.find(s=>!s.end),closed=l.filter(s=>s.end);
+  const lastWake=closed.length?Math.max(...closed.map(s=>s.end)):null;
+  if(open)return{asleep:true,since:open.start,item:open,wakeAt:isDay(open.start)?open.start+120*60000:null};
+  if(lastWake)return{asleep:false,since:lastWake,next:lastWake+win()*60000};
+  return{};
+}
+
+function sky(asleep){
+  const stars=[[40,40],[90,90],[140,30],[300,50],[350,110],[260,20],[200,70],[60,180],[370,200],[320,170],[30,120]];
+  $('sky').innerHTML=asleep
+    ?`<circle cx="330" cy="60" r="34" fill="#ffe58a"/><circle cx="345" cy="50" r="30" fill="#241f4a"/>`+stars.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.6:2.6}" fill="#fff"/>`).join('')
+    :`<circle cx="340" cy="56" r="40" fill="#ffe58a" opacity=".85"/><circle cx="340" cy="56" r="64" fill="#ffe58a" opacity=".25"/><path d="M0 230 Q100 190 200 225 T400 215 V260 H0Z" fill="#fff" opacity=".18"/>`;
+}
+
+function render(){
+  const T=t(),st=status(),now=Date.now();
+  document.documentElement.lang=S.lang==='kk'?'kk':'ru';
+  $('l-ru').setAttribute('aria-pressed',S.lang==='ru');$('l-kk').setAttribute('aria-pressed',S.lang==='kk');
+  const name=fam.baby||S.baby;
+  $('title').textContent=name?name:T.title;
+  const w=weeks();$('age').textContent=w==null?'':T.weeks(w);
+  $('hero').className='hero'+(st.asleep===false?' awake':'');sky(st.asleep!==false);
+  if(st.since){
+    $('state').textContent=st.asleep?T.asleep:T.awake;
+    $('since').textContent=durSec(now-st.since);
+    $('sinceL').textContent=(st.asleep?T.sinceS:T.sinceA)+' · '+hm(st.since);
+  }else{$('state').textContent=T.none;$('since').textContent='—';$('sinceL').textContent=''}
+  $('toggle').textContent=st.asleep?T.btnS:T.btnA;
+  const by=st.asleep?st.item.by:list().find(s=>s.end)?.endBy||list().find(s=>s.end)?.by;
+  $('who').textContent=by&&T.roles[by]?T.by(T.roles[by]):'';
+  const h=$('hint');h.classList.remove('due');h.hidden=false;
+  if(st.asleep){
+    if(st.wakeAt){const due=now>=st.wakeAt;if(due)h.classList.add('due');h.innerHTML=`${esc(due?T.wakeDue:T.wake(hm(st.wakeAt)))}<small>${esc(T.wakeSub)}</small>`}
+    else h.innerHTML=esc(T.night);
+  }else if(st.next){
+    const due=now>=st.next;if(due)h.classList.add('due');
+    h.innerHTML=due?`${esc(T.due)}<small>${esc(T.dueSub(dur(now-st.next)))}</small>`:`${esc(T.next(hm(st.next)))}<small>${esc(T.nextSub(win()))}</small>`;
+  }else h.hidden=true;
+  // today
+  const mid=new Date();mid.setHours(0,0,0,0);const m0=mid.getTime();
+  let tot=0,cnt=0;for(const s of list()){const a=Math.max(s.start,m0),b=Math.min(s.end||now,now);if(b>a)tot+=b-a;if(s.start>=m0)cnt++}
+  $('h-today').textContent=T.today;$('s-total').textContent=durShort(tot);$('s-totalL').textContent=T.total;
+  $('s-count').textContent=cnt;$('s-countL').textContent=T.count;$('s-win').textContent=win();$('s-winL').textContent=T.win;
+  const from=now-864e5;
+  $('tl').innerHTML=list().filter(s=>(s.end||now)>from).map(s=>{const a=Math.max(s.start,from),b=s.end||now;return `<i style="left:${(a-from)/864e3}%;width:${Math.max(.4,(b-a)/864e3)}%"></i>`}).join('');
+  const tk=[];const f=new Date(from);f.setMinutes(0,0,0);for(let x=f.getTime()+36e5;x<now;x+=36e5){const hh=new Date(x).getHours();if(hh%6===0)tk.push(`<span style="left:${(x-from)/864e3}%">${pad(hh)}:00</span>`)}
+  $('ticks').innerHTML=tk.join('');
+  // log
+  $('h-log').textContent=T.log;$('add').textContent=T.add;
+  const sd=selDay??m0;
+  $('h-log').textContent=T.logDay(dayLbl(sd));
+  const dayItems=list().filter(x=>x.start<sd+864e5&&(x.end||now)>sd);
+  let html=dayItems.length?'':`<p class="note">${esc(T.empty)}</p>`;
+  for(const s of dayItems){
+    html+=`<div class="row"><div class="grow"><div class="t">${hm(s.start)} – ${s.end?hm(s.end):esc(T.now)}</div><div class="d">${esc(s.end?dur(s.end-s.start):T.sleeping+' · '+dur(now-s.start))}${T.roles[s.by]?' · '+esc(T.roles[s.by]):''}</div></div><button class="sm" data-edit="${esc(s.id)}">${esc(T.edit)}</button></div>`;
+  }
+  // month
+  $('h-month').textContent=T.month;$('monthNote').textContent=T.monthNote;
+  let mh='';for(let i=0;i<30;i++){const dk=m0-i*864e5;const [tt,c]=sleepIn(dk,dk+864e5);
+    mh+=`<button class="mrow" data-day="${dk}" aria-pressed="${dk===sd}"><span>${esc(dayLbl(dk))}</span><span class="bar"><i style="width:${Math.min(100,tt/72e4)}%"></i></span><span class="v">${tt?durShort(tt):'–'}</span></button>`}
+  $('month').innerHTML=mh;
+  $('log').innerHTML=html;
+  // reminders
+  $('h-rem').textContent=T.rem;$('remNote').textContent=T.remNote;$('remOn').textContent=S.rem?T.remIs:T.remOn;
+  // settings
+  $('h-set').textContent=T.set;$('lb-baby').textContent=T.baby;$('lb-birth').textContent=T.birth;$('lb-role').textContent=T.role;
+  if(document.activeElement!==$('baby'))$('baby').value=name||'';
+  const bv=fam.birth||S.birth||'';
+  for(const id of ['birth','birth1'])if(document.activeElement!==$(id))$(id).value=bv;
+  const cw=weeks();let near=-1;if(cw!=null){let bd=1e9;AGES.forEach(([k,n,w],i)=>{if(Math.abs(w-cw)<bd){bd=Math.abs(w-cw);near=i}})}
+  const opts=`<option value=""${near<0?' selected':''}>${esc(T.agePick)}</option>`+AGES.map(([k,n,w],i)=>`<option value="${i}"${i===near?' selected':''}>${esc(k==='w'?T.ageW(n):T.ageM(n))}</option>`).join('');
+  for(const id of ['ageSel','ageSel1'])if(document.activeElement!==$(id))$(id).innerHTML=opts;
+  $('ageBox').hidden=!!bv;$('h-age').textContent=T.age;$('ageIntro').textContent=T.ageIntro;
+  $('lb-age').textContent=$('lb-age1').textContent=T.ageL;$('lb-birth1').textContent=T.birth;
+  $('role').innerHTML=Object.entries(T.roles).map(([k,v])=>`<option value="${k}"${k===S.role?' selected':''}>${esc(v)}</option>`).join('');
+  $('h-fam').textContent=T.fam;$('famIntro').textContent=T.famIntro;$('create').textContent=T.create;$('lb-join').textContent=T.lbJoin;$('join').textContent=T.join;
+  $('lb-code').textContent=T.code;$('famShare').textContent=T.famShare;$('copy').textContent=T.copy;$('leave').textContent=T.leave;
+  $('famSec').hidden=!window.claude;
+  $('famOn').hidden=!S.code;$('famOff').hidden=!!S.code||!db;$('codeV').textContent=S.code;
+  $('famStatus').textContent={local:T.famLocal,none:T.famNo,live:T.famLive,err:T.famErr}[famState]||'';
+  $('disc').textContent=T.disc;
+  // dialog labels
+  $('lb-start').textContent=T.start;$('lb-end').textContent=T.end;$('dSave').textContent=T.save;$('dCancel').textContent=T.cancel;$('dDel').textContent=delArm?T.delSure:T.del;
+}
+
+// data writes
+async function put(item){
+  if(remote&&db&&S.code){try{await db.doc(`families/${S.code}/sleeps/${item.id}`).set(item)}catch(e){toast(t().famErr)}}
+  else{local=local.filter(s=>s.id!==item.id).concat(item);store.set('sleeps',local);render()}
+}
+async function del(id){
+  if(remote&&db&&S.code){try{await db.doc(`families/${S.code}/sleeps/${id}`).delete()}catch(e){toast(t().famErr)}}
+  else{local=local.filter(s=>s.id!==id);store.set('sleeps',local);render()}
+}
+
+$('toggle').onclick=()=>{
+  unlockAudio();
+  const st=status(),now=Date.now();
+  if(st.asleep)put({...st.item,end:now,endBy:S.role});
+  else put({id:uid(),start:now,end:null,by:S.role});
+  if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+};
+
+// dialog
+function openDlg(item){
+  editing=item;delArm=false;
+  $('dlgH').textContent=item?t().dlgEdit:t().dlgNew;
+  const now=Date.now();
+  $('dStart').value=toLocalInput(item?item.start:now-60*60000);
+  $('dEnd').value=item?(item.end?toLocalInput(item.end):''):toLocalInput(now);
+  $('dDel').hidden=!item;$('dErr').textContent='';render();
+  try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}
+}
+$('log').onclick=e=>{const id=e.target.closest('[data-edit]')?.dataset.edit;if(id)openDlg(list().find(s=>s.id===id))};
+$('add').onclick=()=>openDlg(null);
+$('dCancel').onclick=()=>$('dlg').close();
+$('dSave').onclick=()=>{
+  const a=fromLocalInput($('dStart').value),b=fromLocalInput($('dEnd').value);
+  if(!a)return;if(b&&b<=a){$('dErr').textContent=t().errOrder;return}
+  put(editing?{...editing,start:a,end:b}:{id:uid(),start:a,end:b,by:S.role});$('dlg').close();
+};
+$('dDel').onclick=()=>{if(!delArm){delArm=true;$('dDel').textContent=t().delSure;return}del(editing.id);$('dlg').close()};
+
+// language & settings
+$('l-ru').onclick=()=>{S.lang='ru';saveS();render()};
+$('l-kk').onclick=()=>{S.lang='kk';saveS();render()};
+$('baby').onchange=e=>{S.baby=e.target.value.trim().slice(0,40);saveS();pushFam();render()};
+const setBirth=v=>{S.birth=v;if(fam.birth!=null)fam.birth=v;saveS();pushFam();render()};
+$('birth').onchange=$('birth1').onchange=e=>setBirth(e.target.value);
+$('ageSel').onchange=$('ageSel1').onchange=e=>{const a=AGES[e.target.value];if(!a)return;e.target.blur();setBirth(ymd(Date.now()-a[2]*6048e5))};
+$('month').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;selDay=Number(b.dataset.day);render();$('logCard').scrollIntoView({behavior:'smooth',block:'start'})};
+$('role').onchange=e=>{S.role=e.target.value;saveS();render()};
+
+// reminders
+let actx=null;
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
+function beep(){try{if(!actx)return;[0,.35,.7].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=660;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d+.3);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.32)})}catch(e){}}
+let toastT;function toast(msg){const el=$('toast');el.textContent=msg;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,8000)}
+$('toast').onclick=()=>$('toast').hidden=true;
+$('remOn').onclick=async()=>{
+  unlockAudio();S.rem=true;saveS();
+  try{if('Notification'in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
+  beep();render();
+};
+function remind(msg){
+  if(!S.rem)return;
+  toast(msg);beep();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+  try{if('Notification'in window&&Notification.permission==='granted'){const o={icon:'icon-192.png',badge:'icon-192.png',tag:'bs',renotify:true,vibrate:[300,150,300]};navigator.serviceWorker?.controller?navigator.serviceWorker.ready.then(r=>r.showNotification(msg,o)):new Notification(msg,o)}}catch(e){}
+}
+function check(){
+  const st=status(),now=Date.now();let key=null,msg=null;
+  if(st.asleep&&st.wakeAt&&now>=st.wakeAt&&now-st.wakeAt<36e5){key='w'+st.item.id;msg=t().notifW}
+  else if(st.asleep===false&&st.next&&now>=st.next&&now-st.next<36e5){key='s'+st.since;msg=t().notifS}
+  if(key&&!fired[key]){fired={[key]:1};store.set('fired',fired);remind(msg)}
+}
+setInterval(()=>{render();check()},15000);
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();check()}});
+
+// family
+const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>Array.from({length:6},()=>CH[Math.floor(Math.random()*CH.length)]).join('');
+function stopFam(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];remote=null;fam={}}
+function pushFam(){if(db&&S.code){db.doc(`families/${S.code}`).set({baby:S.baby,birth:S.birth,updated:Date.now()}).catch(()=>{})}}
+function startFam(){
+  stopFam();if(!db||!S.code){famState=db?'local':'none';render();return}
+  const to=setTimeout(()=>{if(!remote){famState='err';render()}},10000);
+  try{
+    unsubs.push(db.doc(`families/${S.code}`).onSnapshot(snap=>{if(snap.exists){const d=snap.data();fam={baby:d.baby,birth:d.birth}}render()},()=>{}));
+    unsubs.push(db.collection(`families/${S.code}/sleeps`).orderBy('start','desc').limit(600).onSnapshot(snap=>{
+      clearTimeout(to);remote=snap.docs.map(d=>({...d.data(),id:d.data().id||d.id}));famState='live';render();check();
+    },()=>{clearTimeout(to);remote=null;famState='err';render()}));
+  }catch(e){clearTimeout(to);famState='err';render()}
+}
+$('create').onclick=async()=>{
+  if(!db)return;const code=newCode();
+  try{
+    await db.doc(`families/${code}`).set({baby:S.baby,birth:S.birth,created:Date.now()});
+    for(const s of local)await db.doc(`families/${code}/sleeps/${s.id}`).set(s);
+    S.code=code;saveS();startFam();
+  }catch(e){toast(t().famErr)}
+};
+$('join').onclick=async()=>{
+  const code=$('joinCode').value.trim().toUpperCase();if(!db||code.length<4)return;
+  try{const snap=await db.doc(`families/${code}`).get();if(!snap.exists){toast(t().badCode);return}S.code=code;saveS();$('joinCode').value='';startFam()}catch(e){toast(t().famErr)}
+};
+$('leave').onclick=()=>{S.code='';saveS();stopFam();famState='local';render()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.code);toast(t().copied)}catch(e){}};
+
+render();
+famState='none';
+(async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}famState=db?'local':'none';if(db&&S.code)startFam();else render()})();
+}
+</script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
