@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Дневник сна малыша</title>
-<meta name="claude:search" content="Простое приложение для учёта сна новорождённого на казахском и русском. Одна большая кнопка «уснул / проснулся» с таймером, выбор возраста, история сна за месяц по дням, прогноз следующего сна по окну бодрствования для возраста, напоминания и общий семейный дневник по коду. Похоже на трекер сна младенца или детский дневник сна.">
+<title>Дакош</title>
+<meta name="claude:search" content="Дакош — простое приложение для учёта сна новорождённого на казахском и русском. Одна большая кнопка «уснул / проснулся» с таймером, выбор возраста, история сна за месяц по дням, прогноз следующего сна по окну бодрствования для возраста, напоминания и общий семейный дневник по коду. Похоже на трекер сна младенца или детский дневник сна.">
 <meta name="theme-color" content="#241f4a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Дакош">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -79,7 +80,7 @@ footer{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
 <body>
 <main>
 <header>
-  <div><h1 id="title">Дневник сна</h1><div class="age" id="age"></div></div>
+  <div><h1 id="title">Дакош</h1><div class="age" id="age"></div></div>
   <div class="lang"><button id="l-ru" aria-pressed="true">RU</button><button id="l-kk" aria-pressed="false">ҚАЗ</button></div>
 </header>
 
@@ -155,6 +156,12 @@ footer{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
   </details>
 </section>
 
+<section class="card">
+  <details>
+    <summary id="h-sci"></summary>
+    <div id="sci"></div>
+  </details>
+</section>
 <footer id="disc"></footer>
 </main>
 
@@ -170,10 +177,10 @@ footer{font-size:13px;color:var(--mut);text-align:center;margin-top:8px}
 <script>
 {
 const L={
-ru:{title:'Дневник сна',weeks:n=>n<1?'новорождённый':`${n} ${pl(n,'неделя','недели','недель')}`,asleep:'Малыш спит',awake:'Малыш не спит',sinceS:'спит уже',sinceA:'бодрствует уже',none:'Отметьте, когда малыш уснул или проснулся',
-btnS:'Проснулся',btnA:'Уснул',by:n=>`отметил(а): ${n}`,next:t=>`Следующий сон примерно в ${t}`,nextSub:w=>`окно бодрствования для возраста около ${w} мин. Смотрите и на малыша: трёт глаза, зевает, отворачивается.`,
-due:'Пора укладывать',dueSub:m=>`окно бодрствования закончилось ${m} назад`,wake:t=>`Днём можно мягко разбудить около ${t}`,wakeSub:'чтобы ночной сон не сбивался. Ночью не будите.',wakeDue:'Пора будить',night:'Ночной сон. Будить не нужно.',
-today:'Сегодня',age:'Сколько малышу?',ageIntro:'Выберите возраст или дату рождения: от этого зависит прогноз сна.',ageL:'Возраст',ageW:n=>n?`${n} ${pl(n,'неделя','недели','недель')}`:'меньше недели',ageM:n=>`${n} ${pl(n,'месяц','месяца','месяцев')}`,agePick:'Выберите',month:'История за месяц',monthNote:'Сон за сутки по дням. Нажмите на день, чтобы увидеть записи.',naps:n=>`${n} ${pl(n,'сон','сна','снов')}`,total:'сон за сегодня',count:'снов сегодня',win:'окно, мин',log:'Дневник',logDay:d=>`Записи: ${d}`,empty:'В этот день записей нет',add:'Добавить сон вручную',edit:'Изменить',
+ru:{title:'Дакош',weeks:n=>n<1?'новорождённый':`${n} ${pl(n,'неделя','недели','недель')}`,asleep:'Малыш спит',awake:'Малыш не спит',sinceS:'спит уже',sinceA:'бодрствует уже',none:'Отметьте, когда малыш уснул или проснулся',
+btnS:'Проснулся',btnA:'Уснул',by:n=>`отметил(а): ${n}`,next:t=>`Следующий сон примерно в ${t}`,bed:t=>`Ночной сон примерно в ${t}`,range:(a,b)=>`Окно для возраста: с ${a} до ${b}`,short:'Прошлый сон был коротким, поэтому лучше уложить пораньше.',cues:'Признаки усталости важнее часов: трёт глаза, зевает, отворачивается.',dueBed:'Пора укладывать на ночь',nightNb:'В первые недели, пока малыш набирает вес, его обычно не оставляют без кормления дольше 3–4 часов. Уточните у педиатра.',normH:(a,b)=>`норма ${a}–${b} ч`,usual:(a,b)=>a===b?`обычно ${a}`:`обычно ${a}–${b}`,
+due:'Пора укладывать',dueSub:m=>`окно бодрствования закончилось ${m} назад`,wake:t=>`Днём можно мягко разбудить около ${t}`,wakeSub:'Слишком длинный дневной сон сдвигает ночной. Ночью не будите.',wakeDue:'Пора будить',night:'Ночной сон. Будить не нужно.',
+today:'Сегодня',age:'Сколько малышу?',ageIntro:'Выберите возраст или дату рождения: от этого зависит прогноз сна.',ageL:'Возраст',ageW:n=>n?`${n} ${pl(n,'неделя','недели','недель')}`:'меньше недели',ageM:n=>`${n} ${pl(n,'месяц','месяца','месяцев')}`,agePick:'Выберите',month:'История за месяц',monthNote:'Сон за сутки по дням. Нажмите на день, чтобы увидеть записи.',naps:n=>`${n} ${pl(n,'сон','сна','снов')}`,total:'сон за 24 ч',count:'дневных снов',win:'окно, мин',log:'Дневник',logDay:d=>`Записи: ${d}`,empty:'В этот день записей нет',add:'Добавить сон вручную',edit:'Изменить',
 rem:'Напоминания',remNote:'Пока это приложение открыто, оно подаст сигнал и покажет «пора укладывать» или «пора будить». Если телефон разрешит, придёт и уведомление.',remOn:'Включить напоминания',remIs:'Напоминания включены',
 set:'Малыш и семья',baby:'Имя малыша',birth:'Дата рождения',role:'Кто отмечает',fam:'Общий дневник семьи',famIntro:'Создайте семейный дневник, чтобы мама, папа и бабушка видели одни и те же записи на своих телефонах.',create:'Создать семейный дневник',join:'Войти',lbJoin:'Или введите код семьи',code:'Код семьи',famShare:'Отправьте родным ссылку на это приложение и этот код.',copy:'Скопировать код',copied:'Код скопирован',leave:'Выйти из семьи',
 famLocal:'Сейчас записи хранятся только на этом телефоне.',famNo:'Общий дневник недоступен: войдите в аккаунт, чтобы делиться записями. Записи хранятся только на этом телефоне.',famLive:'Записи общие для всей семьи.',famErr:'Не получилось подключиться к общему дневнику. Записи хранятся на этом телефоне.',badCode:'Нет семьи с таким кодом',
@@ -181,11 +188,11 @@ dlgNew:'Новая запись',dlgEdit:'Изменить запись',start:'
 h:'ч',m:'мин',now:'сейчас',sleeping:'спит',yest:'Вчера',todayD:'Сегодня',
 roles:{mom:'Мама',dad:'Папа',gma:'Бабушка',gpa:'Дедушка',nanny:'Няня'},
 notifS:'Пора укладывать малыша',notifW:'Пора будить малыша',
-disc:'Подсказки — ориентир по открытым рекомендациям для малышей 0–6 месяцев, не медицинский совет. Если что-то тревожит, обратитесь к педиатру. Верьте ребёнку, а не таблице.'},
-kk:{title:'Ұйқы күнделігі',weeks:n=>n<1?'жаңа туған':`${n} апта`,asleep:'Бала ұйықтап жатыр',awake:'Бала ояу',sinceS:'ұйықтағанына',sinceA:'оянғанына',none:'Бала қашан ұйықтағанын не оянғанын белгілеңіз',
-btnS:'Оянды',btnA:'Ұйықтады',by:n=>`белгілеген: ${n}`,next:t=>`Келесі ұйқы шамамен ${t}`,nextSub:w=>`осы жасқа ояу жүру уақыты шамамен ${w} мин. Балаға да қараңыз: көзін уқалайды, есінейді, бұрылып кетеді.`,
-due:'Ұйықтататын уақыт болды',dueSub:m=>`ояу жүру уақыты ${m} бұрын бітті`,wake:t=>`Күндіз шамамен ${t} кезінде ақырын оятуға болады`,wakeSub:'түнгі ұйқы бұзылмас үшін. Түнде оятпаңыз.',wakeDue:'Оятатын уақыт болды',night:'Түнгі ұйқы. Оятудың қажеті жоқ.',
-today:'Бүгін',age:'Балаңыз неше айлық?',ageIntro:'Жасын не туған күнін таңдаңыз: ұйқы болжамы осыған байланысты.',ageL:'Жасы',ageW:n=>n?`${n} апта`:'бір аптаға толмаған',ageM:n=>`${n} ай`,agePick:'Таңдаңыз',month:'Бір айлық тарих',monthNote:'Күн сайынғы ұйқы. Жазбаларды көру үшін күнді басыңыз.',naps:n=>`${n} рет`,total:'бүгінгі ұйқы',count:'бүгінгі ұйқы саны',win:'терезе, мин',log:'Күнделік',logDay:d=>`Жазбалар: ${d}`,empty:'Бұл күні жазба жоқ',add:'Ұйқыны қолмен қосу',edit:'Өзгерту',
+sciH:'Как Дакош считает подсказки',src:'Источники',sci:['Сон за сутки. До 3 месяцев ориентир 14–17 часов (National Sleep Foundation). С 4 до 12 месяцев 12–16 часов вместе с дневными снами (Американская академия медицины сна, AASM). С 1 года 11–14 часов.','Окно бодрствования. Это время, которое малыш может бодрствовать без переутомления: около 35–60 минут в первый месяц и до 3–4 часов к году. Строгих исследований по окнам мало, поэтому Дакош показывает диапазон, а не точное время, и после короткого сна (меньше 40 минут) советует укладывать раньше.','Дневной сон. Если днём малыш спит дольше 2 часов, Дакош предлагает мягко разбудить, чтобы не сдвигать ночной сон. Ночью будить не советует.','Безопасный сон (Американская академия педиатрии, AAP): на спине, на ровном твёрдом матрасе, без подушек, одеял и игрушек, в своей кроватке в комнате родителей.'],disc:'Подсказки — ориентир по открытым рекомендациям для малышей 0–12 месяцев, не медицинский совет. Если что-то тревожит, обратитесь к педиатру. Верьте ребёнку, а не таблице.'},
+kk:{title:'Дакош',weeks:n=>n<1?'жаңа туған':`${n} апта`,asleep:'Бала ұйықтап жатыр',awake:'Бала ояу',sinceS:'ұйықтағанына',sinceA:'оянғанына',none:'Бала қашан ұйықтағанын не оянғанын белгілеңіз',
+btnS:'Оянды',btnA:'Ұйықтады',by:n=>`белгілеген: ${n}`,next:t=>`Келесі ұйқы шамамен ${t}`,bed:t=>`Түнгі ұйқы шамамен ${t}`,range:(a,b)=>`Осы жасқа ояу жүру уақыты: ${a} мен ${b} аралығы`,short:'Алдыңғы ұйқы қысқа болды, сондықтан ертерек жатқызған дұрыс.',cues:'Шаршау белгілері сағаттан маңыздырақ: көзін уқалайды, есінейді, бұрылып кетеді.',dueBed:'Түнгі ұйқыға жатқызатын уақыт болды',nightNb:'Алғашқы апталарда, бала салмақ қосып жатқанда, оны әдетте 3–4 сағаттан артық тамақсыз қалдырмайды. Педиатрдан нақтылаңыз.',normH:(a,b)=>`норма ${a}–${b} сағ`,usual:(a,b)=>a===b?`әдетте ${a}`:`әдетте ${a}–${b}`,
+due:'Ұйықтататын уақыт болды',dueSub:m=>`ояу жүру уақыты ${m} бұрын бітті`,wake:t=>`Күндіз шамамен ${t} кезінде ақырын оятуға болады`,wakeSub:'Күндізгі ұзақ ұйқы түнгі ұйқыны ығыстырады. Түнде оятпаңыз.',wakeDue:'Оятатын уақыт болды',night:'Түнгі ұйқы. Оятудың қажеті жоқ.',
+today:'Бүгін',age:'Балаңыз неше айлық?',ageIntro:'Жасын не туған күнін таңдаңыз: ұйқы болжамы осыған байланысты.',ageL:'Жасы',ageW:n=>n?`${n} апта`:'бір аптаға толмаған',ageM:n=>`${n} ай`,agePick:'Таңдаңыз',month:'Бір айлық тарих',monthNote:'Күн сайынғы ұйқы. Жазбаларды көру үшін күнді басыңыз.',naps:n=>`${n} рет`,total:'24 сағаттағы ұйқы',count:'күндізгі ұйқы',win:'ояу жүру, мин',log:'Күнделік',logDay:d=>`Жазбалар: ${d}`,empty:'Бұл күні жазба жоқ',add:'Ұйқыны қолмен қосу',edit:'Өзгерту',
 rem:'Еске салу',remNote:'Қосымша ашық тұрғанда ол дыбыс беріп, «ұйықтататын уақыт» не «оятатын уақыт» деп көрсетеді. Телефон рұқсат етсе, хабарландыру да келеді.',remOn:'Еске салуды қосу',remIs:'Еске салу қосулы',
 set:'Бала және отбасы',baby:'Баланың аты',birth:'Туған күні',role:'Кім белгілейді',fam:'Отбасылық ортақ күнделік',famIntro:'Анасы, әкесі және әжесі өз телефонында бірдей жазбаларды көруі үшін отбасылық күнделік ашыңыз.',create:'Отбасылық күнделік ашу',join:'Кіру',lbJoin:'Немесе отбасы кодын енгізіңіз',code:'Отбасы коды',famShare:'Туыстарыңызға осы қосымшаның сілтемесін және осы кодты жіберіңіз.',copy:'Кодты көшіру',copied:'Код көшірілді',leave:'Отбасынан шығу',
 famLocal:'Қазір жазбалар тек осы телефонда сақталады.',famNo:'Ортақ күнделік қолжетімсіз: жазбалармен бөлісу үшін аккаунтқа кіріңіз. Жазбалар тек осы телефонда сақталады.',famLive:'Жазбалар бүкіл отбасыға ортақ.',famErr:'Ортақ күнделікке қосылу мүмкін болмады. Жазбалар осы телефонда сақталады.',badCode:'Мұндай кодпен отбасы табылмады',
@@ -193,9 +200,10 @@ dlgNew:'Жаңа жазба',dlgEdit:'Жазбаны өзгерту',start:'Ұй
 h:'сағ',m:'мин',now:'қазір',sleeping:'ұйықтап жатыр',yest:'Кеше',todayD:'Бүгін',
 roles:{mom:'Анасы',dad:'Әкесі',gma:'Әжесі',gpa:'Атасы',nanny:'Күтуші'},
 notifS:'Баланы ұйықтататын уақыт болды',notifW:'Баланы оятатын уақыт болды',
-disc:'Кеңестер 0–6 айлық балаларға арналған ашық ұсыныстарға негізделген бағдар ғана, медициналық кеңес емес. Алаңдасаңыз, педиатрға жүгініңіз. Кестеге емес, балаңызға сеніңіз.'}};
+sciH:'Дакош кеңестерді қалай есептейді',src:'Дереккөздер',sci:['Тәуліктік ұйқы. 3 айға дейін бағдар 14–17 сағат (National Sleep Foundation). 4 айдан 12 айға дейін күндізгі ұйқымен бірге 12–16 сағат (Американдық ұйқы медицинасы академиясы, AASM). 1 жастан 11–14 сағат.','Ояу жүру уақыты. Бала шаршамай ояу бола алатын уақыт: алғашқы айда шамамен 35–60 минут, бір жасқа қарай 3–4 сағатқа дейін. Бұл туралы қатаң зерттеулер аз, сондықтан Дакош нақты уақытты емес, аралықты көрсетеді, ал қысқа ұйқыдан (40 минуттан аз) кейін ертерек жатқызуға кеңес береді.','Күндізгі ұйқы. Бала күндіз 2 сағаттан артық ұйықтаса, Дакош түнгі ұйқы ығыспас үшін ақырын оятуды ұсынады. Түнде оятуға кеңес бермейді.','Қауіпсіз ұйқы (Американдық педиатрия академиясы, AAP): шалқасынан, тегіс қатты матраста, жастықсыз, көрпесіз және ойыншықсыз, ата-анасының бөлмесіндегі өз бесігінде.'],disc:'Кеңестер 0–12 айлық балаларға арналған ашық ұсыныстарға негізделген бағдар ғана, медициналық кеңес емес. Алаңдасаңыз, педиатрға жүгініңіз. Кестеге емес, балаңызға сеніңіз.'}};
 function pl(n,a,b,c){const t=n%10,h=n%100;return t==1&&h!=11?a:t>=2&&t<=4&&(h<10||h>=20)?b:c}
-const WIN=[[0,45],[4,75],[12,95],[16,110],[20,150]];
+// [с недели, окно мин, окно цель, окно макс, дневных снов от, до, сон за сутки от, до (ч), макс. дневной сон (мин)]
+const NORM=[[0,35,45,60,4,6,14,17,120],[4,60,75,90,4,5,14,17,120],[12,75,95,120,3,4,14,17,120],[16,90,110,135,3,4,12,16,120],[20,120,150,180,3,3,12,16,120],[30,150,180,210,2,3,12,16,120],[43,180,210,240,2,2,12,16,120],[52,180,225,270,1,2,11,14,150]];
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('bs-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('bs-'+k,JSON.stringify(v))}catch(e){}}};
 let S=Object.assign({lang:(navigator.language||'').startsWith('kk')?'kk':'ru',baby:'',birth:'',role:'mom',code:'',rem:false},store.get('set',{}));
@@ -220,15 +228,19 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const list=()=>(remote??local).slice().sort((a,b)=>b.start-a.start);
 const birth=()=>{const v=fam.birth||S.birth;if(!v)return null;const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).getTime()};
 const weeks=()=>{const b=birth();return b==null?null:Math.max(0,Math.floor((Date.now()-b)/6048e5))};
-const win=()=>{const w=weeks();if(w==null)return 45;let r=45;for(const [k,v] of WIN)if(w>=k)r=v;return r};
+const norm=()=>{const w=weeks()??0;let r=NORM[0];for(const n of NORM)if(w>=n[0])r=n;return{wMin:r[1],w:r[2],wMax:r[3],nMin:r[4],nMax:r[5],tMin:r[6],tMax:r[7],napMax:r[8]}};
+const win=()=>norm().w;
 const isDay=ms=>{const h=new Date(ms).getHours();return h>=7&&h<20};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function status(){
   const l=list(),open=l.find(s=>!s.end),closed=l.filter(s=>s.end);
   const lastWake=closed.length?Math.max(...closed.map(s=>s.end)):null;
-  if(open)return{asleep:true,since:open.start,item:open,wakeAt:isDay(open.start)?open.start+120*60000:null};
-  if(lastWake)return{asleep:false,since:lastWake,next:lastWake+win()*60000};
+  const N=norm();
+  if(open)return{asleep:true,since:open.start,item:open,wakeAt:isDay(open.start)&&new Date(open.start).getHours()<19?open.start+N.napMax*60000:null};
+  if(lastWake){const last=closed.find(s=>s.end===lastWake),short=isDay(last.start)&&lastWake-last.start<40*60000;
+    const next=lastWake+(short?N.wMin:N.w)*60000,nh=new Date(next).getHours();
+    return{asleep:false,since:lastWake,next,early:lastWake+N.wMin*60000,late:lastWake+N.wMax*60000,short,bed:nh>=19||nh<5}}
   return{};
 }
 
@@ -258,16 +270,17 @@ function render(){
   const h=$('hint');h.classList.remove('due');h.hidden=false;
   if(st.asleep){
     if(st.wakeAt){const due=now>=st.wakeAt;if(due)h.classList.add('due');h.innerHTML=`${esc(due?T.wakeDue:T.wake(hm(st.wakeAt)))}<small>${esc(T.wakeSub)}</small>`}
-    else h.innerHTML=esc(T.night);
+    else h.innerHTML=`${esc(T.night)}${(weeks()??0)<4?`<small>${esc(T.nightNb)}</small>`:''}`;
   }else if(st.next){
     const due=now>=st.next;if(due)h.classList.add('due');
-    h.innerHTML=due?`${esc(T.due)}<small>${esc(T.dueSub(dur(now-st.next)))}</small>`:`${esc(T.next(hm(st.next)))}<small>${esc(T.nextSub(win()))}</small>`;
+    const sub=`${T.range(hm(st.early),hm(st.late))}. ${st.short?T.short+' ':''}${T.cues}`;
+    h.innerHTML=due?`${esc(st.bed?T.dueBed:T.due)}<small>${esc(T.dueSub(dur(now-st.next)))}. ${esc(T.cues)}</small>`:`${esc((st.bed?T.bed:T.next)(hm(st.next)))}<small>${esc(sub)}</small>`;
   }else h.hidden=true;
   // today
   const mid=new Date();mid.setHours(0,0,0,0);const m0=mid.getTime();
-  let tot=0,cnt=0;for(const s of list()){const a=Math.max(s.start,m0),b=Math.min(s.end||now,now);if(b>a)tot+=b-a;if(s.start>=m0)cnt++}
-  $('h-today').textContent=T.today;$('s-total').textContent=durShort(tot);$('s-totalL').textContent=T.total;
-  $('s-count').textContent=cnt;$('s-countL').textContent=T.count;$('s-win').textContent=win();$('s-winL').textContent=T.win;
+  const N=norm();const [tot]=sleepIn(now-864e5,now);let cnt=0;for(const s of list())if(s.start>=m0&&isDay(s.start))cnt++;
+  $('h-today').textContent=T.today;$('s-total').textContent=durShort(tot);$('s-totalL').textContent=`${T.total} · ${T.normH(N.tMin,N.tMax)}`;$('s-total').style.color=tot<N.tMin*36e5&&list().some(s=>s.start<now-864e5)?'var(--acc)':'';
+  $('s-count').textContent=cnt;$('s-countL').textContent=`${T.count} · ${T.usual(N.nMin,N.nMax)}`;$('s-win').textContent=`${N.wMin}–${N.wMax}`;$('s-winL').textContent=T.win;
   const from=now-864e5;
   $('tl').innerHTML=list().filter(s=>(s.end||now)>from).map(s=>{const a=Math.max(s.start,from),b=s.end||now;return `<i style="left:${(a-from)/864e3}%;width:${Math.max(.4,(b-a)/864e3)}%"></i>`}).join('');
   const tk=[];const f=new Date(from);f.setMinutes(0,0,0);for(let x=f.getTime()+36e5;x<now;x+=36e5){const hh=new Date(x).getHours();if(hh%6===0)tk.push(`<span style="left:${(x-from)/864e3}%">${pad(hh)}:00</span>`)}
@@ -305,7 +318,8 @@ function render(){
   $('famSec').hidden=!window.claude;
   $('famOn').hidden=!S.code;$('famOff').hidden=!!S.code||!db;$('codeV').textContent=S.code;
   $('famStatus').textContent={local:T.famLocal,none:T.famNo,live:T.famLive,err:T.famErr}[famState]||'';
-  $('disc').textContent=T.disc;
+  $('disc').textContent=T.disc;$('h-sci').textContent=T.sciH;
+  $('sci').innerHTML=T.sci.map(x=>`<p class="note">${esc(x)}</p>`).join('')+`<p class="note">${esc(T.src)}: <a href="https://jcsm.aasm.org/doi/10.5664/jcsm.5866">AASM 2016</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/29073412/">National Sleep Foundation</a> · <a href="https://publications.aap.org/pediatrics/article/150/1/e2022057990/188304">AAP 2022</a> · <a href="https://www.sleepfoundation.org/baby-sleep/newborn-wake-windows">Sleep Foundation</a></p>`;
   // dialog labels
   $('lb-start').textContent=T.start;$('lb-end').textContent=T.end;$('dSave').textContent=T.save;$('dCancel').textContent=T.cancel;$('dDel').textContent=delArm?T.delSure:T.del;
 }
